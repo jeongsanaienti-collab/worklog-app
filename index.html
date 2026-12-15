@@ -17,8 +17,17 @@
   body { display: flex; flex-direction: column; }
   iframe { display: block; flex: 1; min-height: 0; width: 100%; border: 0;
            box-sizing: border-box; padding-top: env(safe-area-inset-top); }
-  button { flex: none; margin: 10px 12px; height: 52px; border: 0; border-radius: 12px;
-           background: #1d4ed8; color: #fff; font-size: 18px; font-weight: 700; }
+  #install { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center;
+             padding: 24px; background: rgba(15, 23, 42, .6); }
+  #install > div { width: 100%; max-width: 320px; padding: 28px 22px 14px; border-radius: 24px;
+                   background: #fff; text-align: center; color: #16233b; }
+  #install img { width: 88px; height: 88px; border: 1px solid #e3e8f0; border-radius: 22px; }
+  #install h1 { margin: 14px 0 4px; font-size: 22px; }
+  #install p { margin: 0 0 20px; padding: 0; font-size: 15px; color: #5b6678; line-height: 1.5; }
+  #install button { display: block; width: 100%; height: 54px; border: 0; border-radius: 14px;
+                    background: #1d4ed8; color: #fff; font-size: 18px; font-weight: 700; }
+  #install button + button { height: 44px; margin-top: 4px; background: none; color: #5b6678;
+                             font-size: 15px; font-weight: 400; }
   p { padding: 40px 24px; text-align: center; line-height: 1.7; color: #16233b; }
 </style>
 </head>
@@ -42,20 +51,24 @@ if (valid.test(id)) {
   document.body.innerHTML = '<p>회사에서 받은 <b>설치 링크</b>로 다시 열어주세요.</p>';
 }
 
-// 브라우저가 "설치할 수 있다"고 알려줄 때만 버튼을 보인다 (이미 설치했으면 알려주지 않는다)
-var installButton;
+// 브라우저가 "설치할 수 있다"고 알려줄 때만 설치 창을 띄운다 (이미 설치했으면 알려주지 않는다)
+var popup, later;
 function hideInstall() {
-  if (installButton) installButton.remove();
-  installButton = null;
+  if (popup) popup.remove();
+  popup = null;
 }
 addEventListener('beforeinstallprompt', function (e) {
   e.preventDefault();
   hideInstall();
-  if (!valid.test(id)) return;
-  installButton = document.createElement('button');
-  installButton.textContent = '앱 설치';
-  installButton.onclick = function () { hideInstall(); e.prompt(); };
-  document.body.insertBefore(installButton, document.body.firstChild);
+  if (later || !valid.test(id)) return;
+  popup = document.createElement('div');
+  popup.id = 'install';
+  popup.innerHTML = '<div><img src="icon-192.png" alt=""><h1>정산 작업대장</h1>' +
+    '<p>휴대폰에 앱으로 설치합니다</p><button>앱 설치</button><button>나중에</button></div>';
+  var buttons = popup.querySelectorAll('button');
+  buttons[0].onclick = function () { hideInstall(); e.prompt(); };
+  buttons[1].onclick = function () { later = true; hideInstall(); };
+  document.body.appendChild(popup);
 });
 addEventListener('appinstalled', hideInstall);
 </script>
