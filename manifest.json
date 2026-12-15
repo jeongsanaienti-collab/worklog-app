@@ -1,6 +1,7 @@
 {
   "name": "작업대장",
   "short_name": "작업대장",
+  "start_url": "./",
   "display": "standalone",
   "background_color": "#ffffff",
   "theme_color": "#ffffff",
