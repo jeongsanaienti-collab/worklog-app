@@ -14,8 +14,11 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <style>
   html, body { margin: 0; height: 100%; background: #fff; font-family: sans-serif; }
-  iframe { display: block; width: 100%; height: 100%; border: 0;
+  body { display: flex; flex-direction: column; }
+  iframe { display: block; flex: 1; min-height: 0; width: 100%; border: 0;
            box-sizing: border-box; padding-top: env(safe-area-inset-top); }
+  button { flex: none; margin: 10px 12px; height: 52px; border: 0; border-radius: 12px;
+           background: #1d4ed8; color: #fff; font-size: 18px; font-weight: 700; }
   p { padding: 40px 24px; text-align: center; line-height: 1.7; color: #16233b; }
 </style>
 </head>
@@ -38,6 +41,23 @@ if (valid.test(id)) {
 } else {
   document.body.innerHTML = '<p>회사에서 받은 <b>설치 링크</b>로 다시 열어주세요.</p>';
 }
+
+// 브라우저가 "설치할 수 있다"고 알려줄 때만 버튼을 보인다 (이미 설치했으면 알려주지 않는다)
+var installButton;
+function hideInstall() {
+  if (installButton) installButton.remove();
+  installButton = null;
+}
+addEventListener('beforeinstallprompt', function (e) {
+  e.preventDefault();
+  hideInstall();
+  if (!valid.test(id)) return;
+  installButton = document.createElement('button');
+  installButton.textContent = '앱 설치';
+  installButton.onclick = function () { hideInstall(); e.prompt(); };
+  document.body.insertBefore(installButton, document.body.firstChild);
+});
+addEventListener('appinstalled', hideInstall);
 </script>
 </body>
 </html>
